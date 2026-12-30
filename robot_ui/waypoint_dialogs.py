@@ -9,7 +9,6 @@ from styles import DIALOG_STYLESHEET
 
 DIALOG_STYLE = DIALOG_STYLESHEET
 from waypoint_store import normalize_waypoints, deletion_reason
-from virtual_keyboard import VirtualKeyboard
 
 
 class NewWaypointDialog(QDialog):
@@ -31,22 +30,7 @@ class NewWaypointDialog(QDialog):
         self.name_input.setFont(QFont("JetBrains Mono", 15))
         self.name_input.setPlaceholderText("Nhập tên...")
         self.name_input.returnPressed.connect(self.accept)
-        name_row = QHBoxLayout()
-        name_row.addWidget(self.name_input, 1)
-        self.keyboard_toggle = QPushButton("⌨")
-        self.keyboard_toggle.setObjectName("keyboard-toggle")
-        self.keyboard_toggle.setCheckable(True)
-        self.keyboard_toggle.setAutoDefault(False)
-        self.keyboard_toggle.setFixedSize(48, 48)
-        self.keyboard_toggle.setAccessibleName("Hiện hoặc ẩn bàn phím cho tên địa điểm")
-        self.keyboard_toggle.setToolTip("Hiện hoặc ẩn bàn phím ảo")
-        name_row.addWidget(self.keyboard_toggle)
-        layout.addLayout(name_row)
-        self.virtual_keyboard = VirtualKeyboard(self.name_input, enter_label="Lưu")
-        self.virtual_keyboard.submitted.connect(self.accept)
-        self.virtual_keyboard.hide()
-        self.keyboard_toggle.toggled.connect(self.virtual_keyboard.setVisible)
-        layout.addWidget(self.virtual_keyboard)
+        layout.addWidget(self.name_input)
         self.deletable_checkbox = QCheckBox("Cho phép xóa")
         self.deletable_checkbox.setChecked(True)
         layout.addWidget(self.deletable_checkbox)
@@ -315,18 +299,7 @@ class NewPathDialog(QDialog):
         self.name_input.setFont(QFont("JetBrains Mono", 14))
         self.name_input.setPlaceholderText("Nhập tên...")
         self.name_input.returnPressed.connect(self._confirm)
-        name_row = QHBoxLayout()
-        name_row.addWidget(self.name_input, 1)
-        self.keyboard_toggle = QPushButton("⌨")
-        self.keyboard_toggle.setObjectName("keyboard-toggle")
-        self.keyboard_toggle.setCheckable(True)
-        self.keyboard_toggle.setAutoDefault(False)
-        self.keyboard_toggle.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.keyboard_toggle.setFixedSize(50, 50)
-        self.keyboard_toggle.setToolTip("Hiện/ẩn bàn phím ảo (chữ không dấu)")
-        self.keyboard_toggle.setAccessibleName("Hiện hoặc ẩn bàn phím ảo cho tên lộ trình")
-        name_row.addWidget(self.keyboard_toggle)
-        left.addLayout(name_row)
+        left.addWidget(self.name_input)
 
         root.addLayout(left, 1)
 
@@ -372,19 +345,9 @@ class NewPathDialog(QDialog):
 
         root.addLayout(right, 1)
 
-        self.virtual_keyboard = VirtualKeyboard(self.name_input, enter_label="Xác nhận")
-        self.virtual_keyboard.submitted.connect(self._confirm)
-        self.virtual_keyboard.hide()
-        outer.addWidget(self.virtual_keyboard)
-        self.keyboard_toggle.toggled.connect(self._toggle_keyboard)
         # Physical Enter is handled only by name_input, never a default button.
         for button in (btn_confirm, btn_undo, btn_back):
             button.setAutoDefault(False)
-
-    def _toggle_keyboard(self, visible):
-        self.virtual_keyboard.setVisible(visible)
-        if visible:
-            self.name_input.setFocus()
 
     def _add_goal(self, item):
         self.sequence.append(item.data(Qt.ItemDataRole.UserRole))

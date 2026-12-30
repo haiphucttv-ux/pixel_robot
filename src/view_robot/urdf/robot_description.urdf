@@ -377,7 +377,7 @@
       friction="0.1" />
   </joint>
   <link
-    name="front_lidar_link">
+    name="lidar_link">
     <inertial>
       <origin
         xyz="0.00248691948945368 9.65795588461771E-07 -0.0129719621273069"
@@ -398,7 +398,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://view_robot_pkg/meshes/front_lidar_link.STL" />
+          filename="package://view_robot_pkg/meshes/lidar_Link.STL" />
       </geometry>
       <material
         name="">
@@ -412,73 +412,20 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://view_robot_pkg/meshes/front_lidar_link.STL" />
+          filename="package://view_robot_pkg/meshes/lidar_Link.STL" />
       </geometry>
     </collision>
   </link>
   <joint
-    name="front_lidar_joint"
+    name="lidar_joint"
     type="fixed">
     <origin
-      xyz="0.26014 0 0.18998"
-      rpy="0 0 3.1416" />
-    <parent
-      link="base_link" />
-    <child
-      link="front_lidar_link" />
-    <axis
-      xyz="0 0 0" />
-  </joint>
-  <link
-    name="rear_lidar_link">
-    <inertial>
-      <origin
-        xyz="0.00248761935045066 1.66572703870493E-06 -0.0129719621272952"
-        rpy="0 0 0" />
-      <mass
-        value="0.0350818392110918" />
-      <inertia
-        ixx="1.94316858720787E-05"
-        ixy="9.09170144242753E-10"
-        ixz="-4.07022901696743E-08"
-        iyy="1.93203923980015E-05"
-        iyz="8.87508889865286E-10"
-        izz="3.70184546477792E-05" />
-    </inertial>
-    <visual>
-      <origin
-        xyz="0 0 0"
-        rpy="0 0 0" />
-      <geometry>
-        <mesh
-          filename="package://view_robot_pkg/meshes/rear_lidar_link.STL" />
-      </geometry>
-      <material
-        name="">
-        <color
-          rgba="0 0 0 1" />
-      </material>
-    </visual>
-    <collision>
-      <origin
-        xyz="0 0 0"
-        rpy="0 0 0" />
-      <geometry>
-        <mesh
-          filename="package://view_robot_pkg/meshes/rear_lidar_link.STL" />
-      </geometry>
-    </collision>
-  </link>
-  <joint
-    name="rear_lidar_joint"
-    type="fixed">
-    <origin
-      xyz="-0.260140349955004 0 0.189977482585341"
+      xyz="0 0 0.19"
       rpy="0 0 0" />
     <parent
       link="base_link" />
     <child
-      link="rear_lidar_link" />
+      link="lidar_link" />
     <axis
       xyz="0 0 0" />
   </joint>

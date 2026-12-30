@@ -24,8 +24,9 @@ def generate_launch_description():
     slam_params_file = PathJoinSubstitution([pkg_dir, 'config', 'mapper_params_online_async.yaml'])
     # Params for lidar
     lidar_frame_arg = DeclareLaunchArgument('lidar_frame', default_value='lidar_link')
-    lidar_port_arg = DeclareLaunchArgument('lidar_port', default_value='/dev/lidar')
+    lidar_port_arg = DeclareLaunchArgument('lidar_port', default_value='/dev/ttyUSB0')
     lidar_baud_arg = DeclareLaunchArgument('lidar_baud', default_value='1000000')
+    scan_mode_arg = DeclareLaunchArgument('scan_mode', default_value='Standard')
     
     # Simulation Time
     use_sim_time_arg = DeclareLaunchArgument('use_sim_time', default_value='False')
@@ -50,48 +51,19 @@ def generate_launch_description():
         output='screen'
     )
 
-    # # 3.3 Node Lidar
-    # sllidar_driver = IncludeLaunchDescription(
-    #     PythonLaunchDescriptionSource(
-    #         PathJoinSubstitution([sllidar_dir, 'launch', 'sllidar_s2_launch.py']) 
-    #     ),
-    #     launch_arguments={
-    #         'frame_id': LaunchConfiguration('lidar_frame'),
-    #         'serial_port': LaunchConfiguration('lidar_port'),
-    #         'serial_baudrate': LaunchConfiguration('lidar_baud')
-    #     }.items()
-    # )
-
-    sllidar_driver_front_and_rear=IncludeLaunchDescription(
+    # 3.3 Single USB LiDAR (RPLiDAR S2/S2E)
+    sllidar_driver = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            PathJoinSubstitution([pkg_dir, 'launch', 'stereo_lidar.launch.py']) 
+            PathJoinSubstitution([pkg_dir, 'launch', 'single_lidar.launch.py'])
         ),
+        launch_arguments={
+            'lidar_port': LaunchConfiguration('lidar_port'),
+            'lidar_baud': LaunchConfiguration('lidar_baud'),
+            'lidar_frame': LaunchConfiguration('lidar_frame'),
+            'scan_mode': LaunchConfiguration('scan_mode'),
+            'use_rviz': 'false',
+        }.items()
     )
-
-    lidar_front_filter=IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            PathJoinSubstitution([pkg_dir, 'launch', 'front_lidar_filter.launch.py']) 
-        ),
-    )
-
-    lidar_rear_filter=IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            PathJoinSubstitution([pkg_dir, 'launch', 'rear_lidar_filter.launch.py']) 
-        ),
-    )
-
-    merge_lidar=IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            PathJoinSubstitution([pkg_dir, 'launch', 'merge_lidar.launch.py']) 
-        )
-    )
-    
-    # # 3.4 Lidar filter: Filter in front of data of the robot
-    # lidar_filter = IncludeLaunchDescription(
-    #     PythonLaunchDescriptionSource(
-    #         PathJoinSubstitution([pkg_dir, 'launch', 'lidar_filter.launch.py'])
-    #     ),
-    # )
 
     # ----------------------------------------------------
     # 4. MAPPING SECTION (SLAM TOOLBOX)
@@ -131,20 +103,16 @@ def generate_launch_description():
              condition=IfCondition(LaunchConfiguration('start_velocity_arbiter')),
              parameters=[os.path.join(pkg_dir, 'config', 'twist_mux.yaml')]),
         # --- Arguments ---
-        # lidar_frame_arg,
-        # lidar_port_arg,
-        # lidar_baud_arg,
+        lidar_frame_arg,
+        lidar_port_arg,
+        lidar_baud_arg,
+        scan_mode_arg,
         use_sim_time_arg,
         
         # --- Hardware  ---
         robot_state_and_rviz,
         micro_ros_agent,
-        sllidar_driver_front_and_rear,
-        lidar_front_filter,
-        lidar_rear_filter,
-        merge_lidar,
-        # sllidar_driver,
-        # lidar_filter,
+        sllidar_driver,
         
         # --- Estimate pose and record map ---
         ekf_node,

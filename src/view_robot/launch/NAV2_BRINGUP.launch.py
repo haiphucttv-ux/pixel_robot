@@ -25,8 +25,9 @@ def generate_launch_description():
 
     # Hardware Params
     lidar_frame_arg = DeclareLaunchArgument('lidar_frame', default_value='lidar_link')
-    lidar_port_arg = DeclareLaunchArgument('lidar_port', default_value='/dev/lidar')
+    lidar_port_arg = DeclareLaunchArgument('lidar_port', default_value='/dev/ttyUSB0')
     lidar_baud_arg = DeclareLaunchArgument('lidar_baud', default_value='1000000')
+    scan_mode_arg = DeclareLaunchArgument('scan_mode', default_value='Standard')
     
     # Simulation Time
     use_sim_time_arg = DeclareLaunchArgument('use_sim_time', default_value='False')
@@ -69,52 +70,22 @@ def generate_launch_description():
         output='screen'
     )
 
-    # # 3.3 Node Lidar
-    # sllidar_driver = IncludeLaunchDescription(
-    #     PythonLaunchDescriptionSource(
-    #         PathJoinSubstitution([sllidar_dir, 'launch', 'sllidar_s2_launch.py']) 
-    #     ),
-    #     launch_arguments={
-    #         'frame_id': LaunchConfiguration('lidar_frame'),
-    #         'serial_port': LaunchConfiguration('lidar_port'),
-    #         'serial_baudrate': LaunchConfiguration('lidar_baud')
-    #     }.items()
-    # )
-    
-    # # 3.4 Lidar filter: Filter in front of data of the robot 
-    # lidar_filter = IncludeLaunchDescription(
-    #     PythonLaunchDescriptionSource(
-    #         PathJoinSubstitution([pkg_dir, 'launch', 'lidar_filter.launch.py'])
-    #     ),
-    # )
-
-
-    sllidar_driver_front_and_rear=IncludeLaunchDescription(
+    # 3.3 Single USB LiDAR (RPLiDAR S2/S2E)
+    sllidar_driver = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            PathJoinSubstitution([pkg_dir, 'launch', 'stereo_lidar.launch.py']) 
+            PathJoinSubstitution([pkg_dir, 'launch', 'single_lidar.launch.py'])
         ),
+        launch_arguments={
+            'lidar_port': LaunchConfiguration('lidar_port'),
+            'lidar_baud': LaunchConfiguration('lidar_baud'),
+            'lidar_frame': LaunchConfiguration('lidar_frame'),
+            'scan_mode': LaunchConfiguration('scan_mode'),
+            'use_rviz': 'false',
+        }.items()
     )
 
-    lidar_front_filter=IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            PathJoinSubstitution([pkg_dir, 'launch', 'front_lidar_filter.launch.py']) 
-        ),
-    )
-
-    lidar_rear_filter=IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            PathJoinSubstitution([pkg_dir, 'launch', 'rear_lidar_filter.launch.py']) 
-        ),
-    )
-
-    merge_lidar=IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            PathJoinSubstitution([pkg_dir, 'launch', 'merge_lidar.launch.py']) 
-        )
-    )
-
-    # NOTE: lidar driver/filter/merge are NOT added directly to LaunchDescription
-    # below anymore — they're started together with Nav2 inside the delayed
+    # NOTE: lidar driver is NOT added directly to LaunchDescription
+    # below anymore — it's started together with Nav2 inside the delayed
     # TimerAction group, so scan messages (frame 'odom' consumers in RViz)
     # don't start flowing before ekf_filter_node has published the
     # odom -> base_link transform. Starting Nav2 late while scans start at
@@ -166,10 +137,7 @@ def generate_launch_description():
     delayed_sensors_localization_and_navigation = TimerAction(
         period=LaunchConfiguration('ekf_startup_delay'),
         actions=[
-            sllidar_driver_front_and_rear,
-            lidar_front_filter,
-            lidar_rear_filter,
-            merge_lidar,
+            sllidar_driver,
             localization_launch,
             navigation_launch,
         ]
@@ -185,6 +153,7 @@ def generate_launch_description():
         lidar_frame_arg,
         lidar_port_arg,
         lidar_baud_arg,
+        scan_mode_arg,
         use_sim_time_arg,
         ekf_startup_delay_arg,
         
@@ -197,7 +166,7 @@ def generate_launch_description():
         ekf_node,
         
         # --- SENSORS + NAVIGATION (delayed to avoid odom TF startup race) ---
-        # lidar driver/filters/merge + localization + navigation all start
+        # Single lidar driver + localization + navigation all start
         # together after ekf_startup_delay seconds, once EKF is publishing
         # the odom -> base_link transform.
         delayed_sensors_localization_and_navigation,

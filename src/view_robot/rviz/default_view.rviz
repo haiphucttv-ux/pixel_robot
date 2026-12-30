@@ -38,8 +38,6 @@ Panels:
     SyncSource: ""
   - Class: nav2_rviz_plugins/Navigation 2
     Name: Navigation 2
-  - Class: nav2_rviz_plugins/Docking
-    Name: Docking
 Visualization Manager:
   Class: ""
   Displays:
@@ -84,7 +82,7 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
-        front_lidar_link:
+        lidar_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -100,11 +98,6 @@ Visualization Manager:
           Show Trail: false
           Value: true
         leftwheel_Link:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        rear_lidar_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -141,9 +134,7 @@ Visualization Manager:
         All Enabled: true
         base_link:
           Value: true
-        front_lidar_link:
-          Value: true
-        front_lidar_link_calibrated:
+        lidar_link:
           Value: true
         left_casterwheel_after_Link:
           Value: true
@@ -154,10 +145,6 @@ Visualization Manager:
         map:
           Value: true
         odom:
-          Value: true
-        rear_lidar_link:
-          Value: true
-        rear_lidar_link_calibrated:
           Value: true
         right_casterwheel_after_Link:
           Value: true
@@ -174,18 +161,14 @@ Visualization Manager:
         map:
           odom:
             base_link:
-              front_lidar_link:
-                front_lidar_link_calibrated:
-                  {}
+              lidar_link:
+                {}
               left_casterwheel_after_Link:
                 {}
               left_casterwheel_before_Link:
                 {}
               leftwheel_Link:
                 {}
-              rear_lidar_link:
-                rear_lidar_link_calibrated:
-                  {}
               right_casterwheel_after_Link:
                 {}
               right_casterwheel_before_Link:

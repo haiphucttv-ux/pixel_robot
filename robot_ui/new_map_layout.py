@@ -14,7 +14,6 @@ from config import SOURCE_PATH, shell_source_workspace
 from styles import MAIN_STYLESHEET, DIALOG_STYLESHEET
 from ui_utils import setup_clock_timer
 from mapping_process import MappingProcess
-from virtual_keyboard import VirtualKeyboard
 
 
 class NewMapUI(QDialog):
@@ -132,16 +131,6 @@ class NewMapUI(QDialog):
         self.map_name_input.setFont(QFont("JetBrains Mono", 16))
         save_row.addWidget(self.map_name_input)
 
-        self.keyboard_toggle = QPushButton("⌨")
-        self.keyboard_toggle.setCheckable(True)
-        self.keyboard_toggle.setAutoDefault(False)
-        self.keyboard_toggle.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.keyboard_toggle.setFixedSize(50, 50)
-        self.keyboard_toggle.setToolTip("Hiện/ẩn bàn phím ảo (chữ không dấu)")
-        self.keyboard_toggle.setAccessibleName("Hiện hoặc ẩn bàn phím ảo cho tên bản đồ")
-        self.keyboard_toggle.setObjectName("keyboard-toggle")
-        save_row.addWidget(self.keyboard_toggle)
-
         self.btn_apply = QPushButton("Lưu bản đồ")
         self.btn_apply.setObjectName("apply-btn")
         self.btn_apply.setFont(QFont("JetBrains Mono", 16))
@@ -149,12 +138,6 @@ class NewMapUI(QDialog):
         self.btn_apply.clicked.connect(self.save_map)
         save_row.addWidget(self.btn_apply)
         content_layout.addLayout(save_row)
-
-        self.virtual_keyboard = VirtualKeyboard(self.map_name_input, enter_label="Lưu")
-        self.virtual_keyboard.submitted.connect(self.save_map)
-        self.virtual_keyboard.hide()
-        content_layout.addWidget(self.virtual_keyboard)
-        self.keyboard_toggle.toggled.connect(self._toggle_keyboard)
 
         content_layout.addStretch()
         right_layout.addWidget(content, 1)
@@ -172,11 +155,6 @@ class NewMapUI(QDialog):
             button.setAutoDefault(False)
         self.map_name_input.returnPressed.connect(self.save_map)
         self.clock_timer = setup_clock_timer(self.clock_label)
-
-    def _toggle_keyboard(self, visible):
-        self.virtual_keyboard.setVisible(visible)
-        if visible:
-            self.map_name_input.setFocus()
 
     def log(self, message):
         self.status_label.setText(message)
@@ -226,7 +204,6 @@ class NewMapUI(QDialog):
         self.btn_start.setText("Bắt đầu lập bản đồ")
         self.btn_apply.setEnabled(True)
         self.map_name_input.setEnabled(True)
-        self.virtual_keyboard.setEnabled(True)
 
     def save_map(self):
         if self.save_process is not None:
@@ -252,7 +229,6 @@ class NewMapUI(QDialog):
             return
         self.btn_apply.setEnabled(False)
         self.map_name_input.setEnabled(False)
-        self.virtual_keyboard.setEnabled(False)
         self.log(f"Đang lưu bản đồ '{map_name}'…")
 
     def check_processes(self):
@@ -277,7 +253,6 @@ class NewMapUI(QDialog):
             self.save_process = None
             self.btn_apply.setEnabled(True)
             self.map_name_input.setEnabled(True)
-            self.virtual_keyboard.setEnabled(True)
             yaml_file = Path(str(self._save_path) + '.yaml')
             if code == 0 and yaml_file.is_file():
                 self.log(f"Đã lưu bản đồ tại: {yaml_file}")

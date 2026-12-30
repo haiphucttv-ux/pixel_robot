@@ -40,17 +40,8 @@ venv/
 
 src/micro_ros_setup/
 src/uros/
-src/tf2_frame/frames_2026-04-01_09.01.43.pdf
-src/tf2_frame/frames_2026-04-01_09.01.43.gv
 
 .env
-/chatbot_preview_local.py
-
-# ===== Chat history (user-specific, runtime data) =====
-robot_ui/.chat_history.json
-
-# ===== Debug logs =====
-tool/debug_controller/*.txt
 
 # ===== ML model weights (large binary files) =====
 *.pt
@@ -59,13 +50,6 @@ tool/debug_controller/*.txt
 
 **/tempCodeRunnerFile.py
 
-robot_ui/language_settings.json
 robot_ui/last_robot_pose.json
-/src/human_following/test/
-
-# Local runtime databases (e.g. web fact cache)
-/.local/
-
-/src/human_following/test/
 
 /tests/
