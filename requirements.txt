@@ -1,0 +1,10 @@
+PyQt6
+openai
+SpeechRecognition
+supertonic
+sherpa-onnx
+soundfile
+huggingface-hub
+numpy
+certifi
+pypdf
