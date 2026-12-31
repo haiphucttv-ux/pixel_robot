@@ -9,8 +9,8 @@ class FakeDiff(Node):
     def __init__(self):
         super().__init__('fake_diff_drive')
         # --- thông số ---
-        self.declare_parameter('wheel_radius', 0.0425)
-        self.declare_parameter('wheel_separation', 0.264)
+        self.declare_parameter('wheel_radius', 0.0825)
+        self.declare_parameter('wheel_separation', 0.375)
         self.r = float(self.get_parameter('wheel_radius').value)
         self.L = float(self.get_parameter('wheel_separation').value)
 
@@ -68,7 +68,7 @@ class FakeDiff(Node):
         # --- Xuất joint_states ---
         js = JointState()
         js.header.stamp = t.header.stamp
-        js.name = ['leftwheel_center_joint', 'rightwheel_center_joint']
+        js.name = ['left_wheel_joint', 'right_wheel_joint']
         js.position = [self.theta_l, self.theta_r]
         self.pub_js.publish(js)
 

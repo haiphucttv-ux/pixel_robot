@@ -87,32 +87,32 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
-        caster1_link:
+        left_before_chassis_Link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        caster2_link:
+        left_rear_chassis_Link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        caster3_link:
+        left_wheel_Link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        caster4_link:
+        right_before_chassis_Link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        left_wheel_link:
+        right_rear_chassis_Link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        right_wheel_link:
+        right_wheel_Link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -136,21 +136,21 @@ Visualization Manager:
           Value: true
         lidar_link:
           Value: true
-        caster1_link:
+        left_before_chassis_Link:
           Value: true
-        caster2_link:
+        left_rear_chassis_Link:
           Value: true
-        caster3_link:
-          Value: true
-        caster4_link:
-          Value: true
-        left_wheel_link:
+        left_wheel_Link:
           Value: true
         map:
           Value: true
         odom:
           Value: true
-        right_wheel_link:
+        right_before_chassis_Link:
+          Value: true
+        right_rear_chassis_Link:
+          Value: true
+        right_wheel_Link:
           Value: true
       Marker Scale: 1
       Name: TF
@@ -163,17 +163,17 @@ Visualization Manager:
             base_link:
               lidar_link:
                 {}
-              caster1_link:
+              left_before_chassis_Link:
                 {}
-              caster2_link:
+              left_rear_chassis_Link:
                 {}
-              caster3_link:
+              left_wheel_Link:
                 {}
-              caster4_link:
+              right_before_chassis_Link:
                 {}
-              left_wheel_link:
+              right_rear_chassis_Link:
                 {}
-              right_wheel_link:
+              right_wheel_Link:
                 {}
       Update Interval: 0
       Value: true

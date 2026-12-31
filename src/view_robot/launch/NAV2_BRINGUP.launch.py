@@ -17,7 +17,7 @@ def generate_launch_description():
     # 2. DECLARE ARGUMENTS
     # ----------------------------------------------------
     nav2_params_file = PathJoinSubstitution([pkg_dir, 'config', 'nav2_params.yaml'])
-    map_file_path = PathJoinSubstitution([pkg_dir, 'maps', 'test_x1204.yaml'])
+    map_file_path = PathJoinSubstitution([pkg_dir, 'maps', 'X5_08042026.yaml'])
 
     use_sim_time_arg = DeclareLaunchArgument('use_sim_time', default_value='False')
 

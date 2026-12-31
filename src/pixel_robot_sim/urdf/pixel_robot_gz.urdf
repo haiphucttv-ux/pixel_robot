@@ -41,7 +41,7 @@
     </collision>
   </link>
 
-  <!-- Left Drive Wheel (R=0.059m) -->
+  <!-- Left Drive Wheel (R=0.0825m, D=165mm) -->
   <link name="left_wheel_link">
     <inertial>
       <origin xyz="0 0 0" rpy="0 0 0" />
@@ -53,7 +53,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="1.5707963 0 0" />
       <geometry>
-        <cylinder radius="0.059" length="0.044" />
+        <cylinder radius="0.0825" length="0.044" />
       </geometry>
       <material name="wheel_dark" />
     </visual>
@@ -67,19 +67,19 @@
     <collision>
       <origin xyz="0 0 0" rpy="1.5707963 0 0" />
       <geometry>
-        <cylinder radius="0.059" length="0.044" />
+        <cylinder radius="0.0825" length="0.044" />
       </geometry>
     </collision>
   </link>
   <joint name="left_wheel_joint" type="continuous">
-    <origin xyz="0 0.21866 0.059" rpy="0 0 0" />
+    <origin xyz="0 0.1875 0.0825" rpy="0 0 0" />
     <parent link="base_link" />
     <child link="left_wheel_link" />
     <axis xyz="0 1 0" />
     <dynamics damping="0.1" friction="0.1" />
   </joint>
 
-  <!-- Right Drive Wheel (R=0.059m) -->
+  <!-- Right Drive Wheel (R=0.0825m, D=165mm) -->
   <link name="right_wheel_link">
     <inertial>
       <origin xyz="0 0 0" rpy="0 0 0" />
@@ -91,7 +91,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="1.5707963 0 0" />
       <geometry>
-        <cylinder radius="0.059" length="0.044" />
+        <cylinder radius="0.0825" length="0.044" />
       </geometry>
       <material name="wheel_dark" />
     </visual>
@@ -105,12 +105,12 @@
     <collision>
       <origin xyz="0 0 0" rpy="1.5707963 0 0" />
       <geometry>
-        <cylinder radius="0.059" length="0.044" />
+        <cylinder radius="0.0825" length="0.044" />
       </geometry>
     </collision>
   </link>
   <joint name="right_wheel_joint" type="continuous">
-    <origin xyz="0 -0.21866 0.059" rpy="0 0 0" />
+    <origin xyz="0 -0.1875 0.0825" rpy="0 0 0" />
     <parent link="base_link" />
     <child link="right_wheel_link" />
     <axis xyz="0 1 0" />
@@ -252,13 +252,13 @@
     <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
       <left_joint>left_wheel_joint</left_joint>
       <right_joint>right_wheel_joint</right_joint>
-      <wheel_separation>0.43732</wheel_separation>
-      <wheel_radius>0.059</wheel_radius>
-      <max_linear_acceleration>1.5</max_linear_acceleration>
-      <min_linear_acceleration>-1.5</min_linear_acceleration>
-      <max_angular_acceleration>2.5</max_angular_acceleration>
-      <min_angular_acceleration>-2.5</min_angular_acceleration>
-      <odom_publish_frequency>30</odom_publish_frequency>
+      <wheel_separation>0.375</wheel_separation>
+      <wheel_radius>0.0825</wheel_radius>
+      <max_linear_acceleration>0.6</max_linear_acceleration>
+      <min_linear_acceleration>-0.6</min_linear_acceleration>
+      <max_angular_acceleration>0.4</max_angular_acceleration>
+      <min_angular_acceleration>-0.4</min_angular_acceleration>
+      <odom_publish_frequency>50</odom_publish_frequency>
       <topic>/cmd_vel</topic>
       <odom_topic>/odom</odom_topic>
       <tf_topic>/tf</tf_topic>

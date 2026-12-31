@@ -8,6 +8,8 @@ from std_msgs.msg import Empty
 # Tìm các chỉ số này bằng cách chạy `ros2 topic echo /joy`
 AXIS_LINEAR = 1       # Chỉ số của trục cho tốc độ tiến/lùi (thường là 1 - cần analog trái lên/xuống)
 AXIS_ANGULAR = 0      # Chỉ số của trục cho tốc độ xoay (thường là 0 - cần analog trái trái/phải)
+AXIS_DPAD_X = 6       # Trục D-pad trái (+1.0 CCW) / phải (-1.0 CW)
+AXIS_DPAD_Y = 7       # Trục D-pad lên (+1.0 tiến) / xuống (-1.0 lùi)
 DEADMAN_BUTTON = 4    # Chỉ số của nút "kích hoạt" (thường là 4 - nút L1 hoặc LB)
 # =================================
 
@@ -23,9 +25,11 @@ class JoyTeleopNode(Node):
         self.release_pub = self.create_publisher(Empty, '/velocity_arbiter/release/teleop', 1)
         self._held = False
 
-        # Khai báo các tham số cho tốc độ tối đa (tùy chọn nhưng nên làm)
-        self.declare_parameter('scale_linear', 0.3)  # Tốc độ tiến/lùi tối đa (m/s)
-        self.declare_parameter('scale_angular', 0.3141592) # Tốc độ xoay tối đa (rad/s)
+        # Đồng bộ với thông số D-pad của STM32 (pixel_stm32/Core/Src/freertos.c)
+        self.declare_parameter('scale_linear', 0.15)  # Tốc độ tiến/lùi tối đa (m/s)
+        self.declare_parameter('scale_angular', 0.10) # Tốc độ xoay tối đa (rad/s)
+        self.declare_parameter('dpad_linear_speed', 0.15)
+        self.declare_parameter('dpad_angular_speed', 0.10)
         
         self.declare_parameter('deadzone', 0.1)  # Vùng chết 10%
 
@@ -40,6 +44,9 @@ class JoyTeleopNode(Node):
         # Đọc giá trị của các tham số
         scale_linear = self.get_parameter('scale_linear').value
         scale_angular = self.get_parameter('scale_angular').value
+        dpad_linear = self.get_parameter('dpad_linear_speed').value
+        dpad_angular = self.get_parameter('dpad_angular_speed').value
+        deadzone = self.get_parameter('deadzone').value
 
         # Tạo một tin nhắn Twist mới (mặc định là 0)
         twist_msg = Twist()
@@ -54,11 +61,31 @@ class JoyTeleopNode(Node):
             self._held = False
             return
         self._held = True
-        if held:
-            # Ánh xạ giá trị từ trục sang tốc độ
-            # msg.axes[] có giá trị từ -1.0 đến 1.0
-            twist_msg.linear.x = msg.axes[AXIS_LINEAR] * scale_linear
-            twist_msg.angular.z = msg.axes[AXIS_ANGULAR] * scale_angular
+
+        # Ưu tiên D-pad theo đúng logic STM32: bấm >= 2 hướng cùng lúc sẽ dừng an toàn
+        used_dpad = False
+        if len(msg.axes) > max(AXIS_DPAD_X, AXIS_DPAD_Y):
+            dpad_x = msg.axes[AXIS_DPAD_X]
+            dpad_y = msg.axes[AXIS_DPAD_Y]
+            if abs(dpad_x) > 0.5 and abs(dpad_y) > 0.5:
+                twist_msg.linear.x = 0.0
+                twist_msg.angular.z = 0.0
+                used_dpad = True
+            elif abs(dpad_y) > 0.5:
+                twist_msg.linear.x = dpad_linear if dpad_y > 0.5 else -dpad_linear
+                twist_msg.angular.z = 0.0
+                used_dpad = True
+            elif abs(dpad_x) > 0.5:
+                twist_msg.linear.x = 0.0
+                twist_msg.angular.z = dpad_angular if dpad_x > 0.5 else -dpad_angular
+                used_dpad = True
+
+        if not used_dpad:
+            # Ánh xạ giá trị từ cần analog sang tốc độ (áp dụng vùng chết)
+            raw_lin = msg.axes[AXIS_LINEAR]
+            raw_ang = msg.axes[AXIS_ANGULAR]
+            twist_msg.linear.x = 0.0 if abs(raw_lin) < deadzone else raw_lin * scale_linear
+            twist_msg.angular.z = 0.0 if abs(raw_ang) < deadzone else raw_ang * scale_angular
         
         # Khi nhả deadman, trả quyền ở nhánh phía trên; không spam zero lúc rảnh.
 

@@ -3,34 +3,26 @@
   <material name="chassis_blue">
     <color rgba="0.792 0.820 0.933 1" />
   </material>
-  <material name="wheel_dark">
-    <color rgba="0.2 0.2 0.2 1" />
-  </material>
-  <material name="caster_gray">
-    <color rgba="0.45 0.45 0.45 1" />
-  </material>
-  <material name="lidar_black">
-    <color rgba="0.1 0.1 0.1 1" />
-  </material>
 
   <!-- Base Chassis -->
+  <!-- Converted from SolidWorks Y-up (x, y, z) to ROS 2 Z-up (x, -z, y + 0.076) -->
   <link name="base_link">
     <inertial>
-      <origin xyz="0 0 0.165" rpy="0 0 0" />
-      <mass value="2.3027" />
-      <inertia ixx="0.02535" ixy="0.0" ixz="0.0"
-               iyy="0.03722" iyz="0.0"
-               izz="0.01439" />
+      <origin xyz="0.030995 -0.001886 0.165841" rpy="0 0 0" />
+      <mass value="2.727107" />
+      <inertia ixx="0.022386" ixy="0.0" ixz="0.0"
+               iyy="0.025617" iyz="0.0"
+               izz="0.045712" />
     </inertial>
     <visual>
-      <origin xyz="0 0 0" rpy="0 0 0" />
+      <origin xyz="0 0 0.076" rpy="1.570796327 0 0" />
       <geometry>
         <mesh filename="package://view_robot_pkg/meshes/base_link.STL" />
       </geometry>
       <material name="chassis_blue" />
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0" />
+      <origin xyz="0 0 0.076" rpy="1.570796327 0 0" />
       <geometry>
         <mesh filename="package://view_robot_pkg/meshes/base_link.STL" />
       </geometry>
@@ -38,209 +30,207 @@
   </link>
 
   <!-- Left Drive Wheel -->
-  <link name="left_wheel_link">
+  <link name="left_wheel_Link">
     <inertial>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <mass value="1.1218" />
-      <inertia ixx="0.0020" ixy="0.0" ixz="0.0"
-               iyy="0.0033" iyz="0.0"
-               izz="0.0020" />
+      <origin xyz="0 0.033965 0.008560" rpy="0 0 0" />
+      <mass value="1.121810" />
+      <inertia ixx="0.001952" ixy="0.0" ixz="0.0"
+               iyy="0.003342" iyz="0.0"
+               izz="0.001957" />
     </inertial>
     <visual>
-      <origin xyz="0 0 0" rpy="0 0 0" />
+      <origin xyz="0 0.03116 -0.0065" rpy="-1.570796327 0 0" />
       <geometry>
-        <mesh filename="package://view_robot_pkg/meshes/left_wheel_link.STL" />
+        <mesh filename="package://view_robot_pkg/meshes/left_wheel_Link.STL" />
       </geometry>
-      <material name="wheel_dark" />
+      <material name="chassis_blue" />
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0" />
+      <origin xyz="0 0.03116 -0.0065" rpy="-1.570796327 0 0" />
       <geometry>
-        <mesh filename="package://view_robot_pkg/meshes/left_wheel_link.STL" />
+        <mesh filename="package://view_robot_pkg/meshes/left_wheel_Link.STL" />
       </geometry>
     </collision>
   </link>
   <joint name="left_wheel_joint" type="continuous">
-    <origin xyz="0 0.21866 0.059" rpy="0 0 0" />
+    <origin xyz="0 0.1875 0.0825" rpy="0 0 0" />
     <parent link="base_link" />
-    <child link="left_wheel_link" />
+    <child link="left_wheel_Link" />
     <axis xyz="0 1 0" />
-    <dynamics damping="0.1" friction="0.1" />
   </joint>
 
   <!-- Right Drive Wheel -->
-  <link name="right_wheel_link">
+  <link name="right_wheel_Link">
     <inertial>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <mass value="1.1218" />
-      <inertia ixx="0.0020" ixy="0.0" ixz="0.0"
-               iyy="0.0033" iyz="0.0"
-               izz="0.0020" />
+      <origin xyz="0 -0.033965 0.000060" rpy="0 0 0" />
+      <mass value="1.121810" />
+      <inertia ixx="0.001952" ixy="0.0" ixz="0.0"
+               iyy="0.003342" iyz="0.0"
+               izz="0.001957" />
     </inertial>
     <visual>
-      <origin xyz="0 0 0" rpy="0 0 0" />
+      <origin xyz="0 -0.03116 0.002" rpy="-1.570796327 0 0" />
       <geometry>
-        <mesh filename="package://view_robot_pkg/meshes/right_wheel_joint.STL" />
+        <mesh filename="package://view_robot_pkg/meshes/right_wheel_Link.STL" />
       </geometry>
-      <material name="wheel_dark" />
+      <material name="chassis_blue" />
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0" />
+      <origin xyz="0 -0.03116 0.002" rpy="-1.570796327 0 0" />
       <geometry>
-        <mesh filename="package://view_robot_pkg/meshes/right_wheel_joint.STL" />
+        <mesh filename="package://view_robot_pkg/meshes/right_wheel_Link.STL" />
       </geometry>
     </collision>
   </link>
   <joint name="right_wheel_joint" type="continuous">
-    <origin xyz="0 -0.21866 0.059" rpy="0 0 0" />
+    <origin xyz="0 -0.1875 0.0825" rpy="0 0 0" />
     <parent link="base_link" />
-    <child link="right_wheel_link" />
+    <child link="right_wheel_Link" />
     <axis xyz="0 1 0" />
-    <dynamics damping="0.1" friction="0.1" />
   </joint>
 
-  <!-- Caster 1 (front-right) -->
-  <link name="caster1_link">
-    <inertial>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <mass value="0.025" />
-      <inertia ixx="2.5e-6" ixy="0.0" ixz="0.0"
-               iyy="2.5e-6" iyz="0.0"
-               izz="2.5e-6" />
-    </inertial>
-    <visual>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="package://view_robot_pkg/meshes/caster1_link.STL" />
-      </geometry>
-      <material name="caster_gray" />
-    </visual>
-    <collision>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="package://view_robot_pkg/meshes/caster1_link.STL" />
-      </geometry>
-    </collision>
-  </link>
-  <joint name="caster1_joint" type="fixed">
-    <origin xyz="0.2260 -0.1290 0.019" rpy="0 0 0" />
-    <parent link="base_link" />
-    <child link="caster1_link" />
-  </joint>
-
-  <!-- Caster 2 (front-left) -->
-  <link name="caster2_link">
-    <inertial>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <mass value="0.025" />
-      <inertia ixx="2.5e-6" ixy="0.0" ixz="0.0"
-               iyy="2.5e-6" iyz="0.0"
-               izz="2.5e-6" />
-    </inertial>
-    <visual>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="package://view_robot_pkg/meshes/caster2_link.STL" />
-      </geometry>
-      <material name="caster_gray" />
-    </visual>
-    <collision>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="package://view_robot_pkg/meshes/caster2_link.STL" />
-      </geometry>
-    </collision>
-  </link>
-  <joint name="caster2_joint" type="fixed">
-    <origin xyz="0.2260 0.1290 0.019" rpy="0 0 0" />
-    <parent link="base_link" />
-    <child link="caster2_link" />
-  </joint>
-
-  <!-- Caster 3 (rear-right) -->
-  <link name="caster3_link">
-    <inertial>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <mass value="0.025" />
-      <inertia ixx="2.5e-6" ixy="0.0" ixz="0.0"
-               iyy="2.5e-6" iyz="0.0"
-               izz="2.5e-6" />
-    </inertial>
-    <visual>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="package://view_robot_pkg/meshes/caster3_link.STL" />
-      </geometry>
-      <material name="caster_gray" />
-    </visual>
-    <collision>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="package://view_robot_pkg/meshes/caster3_link.STL" />
-      </geometry>
-    </collision>
-  </link>
-  <joint name="caster3_joint" type="fixed">
-    <origin xyz="-0.2260 -0.1290 0.019" rpy="0 0 0" />
-    <parent link="base_link" />
-    <child link="caster3_link" />
-  </joint>
-
-  <!-- Caster 4 (rear-left) -->
-  <link name="caster4_link">
-    <inertial>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <mass value="0.025" />
-      <inertia ixx="2.5e-6" ixy="0.0" ixz="0.0"
-               iyy="2.5e-6" iyz="0.0"
-               izz="2.5e-6" />
-    </inertial>
-    <visual>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="package://view_robot_pkg/meshes/caster4_link.STL" />
-      </geometry>
-      <material name="caster_gray" />
-    </visual>
-    <collision>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="package://view_robot_pkg/meshes/caster4_link.STL" />
-      </geometry>
-    </collision>
-  </link>
-  <joint name="caster4_joint" type="fixed">
-    <origin xyz="-0.2260 0.1290 0.019" rpy="0 0 0" />
-    <parent link="base_link" />
-    <child link="caster4_link" />
-  </joint>
-
-  <!-- Single LiDAR (RPLiDAR S2E over USB) -->
+  <!-- Front LiDAR (lowercase lidar_link to match SICK TiM571 driver and Nav2) -->
   <link name="lidar_link">
     <inertial>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <mass value="0.2988" />
-      <inertia ixx="0.000217" ixy="0.0" ixz="0.0"
-               iyy="0.000217" iyz="0.0"
-               izz="0.000229" />
+      <origin xyz="-0.002985 0.000060 -0.029142" rpy="0 0 0" />
+      <mass value="0.189099" />
+      <inertia ixx="0.000119" ixy="0.0" ixz="0.0"
+               iyy="0.000120" iyz="0.0"
+               izz="0.000095" />
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://view_robot_pkg/meshes/lidar1_link.STL" />
+        <mesh filename="package://view_robot_pkg/meshes/lidar_Link.STL" />
       </geometry>
-      <material name="lidar_black" />
+      <material name="chassis_blue" />
     </visual>
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://view_robot_pkg/meshes/lidar1_link.STL" />
+        <mesh filename="package://view_robot_pkg/meshes/lidar_Link.STL" />
       </geometry>
     </collision>
   </link>
   <joint name="lidar_joint" type="fixed">
-    <origin xyz="0 0 0.19" rpy="0 0 0" />
+    <origin xyz="0.21961 0.0023018 0.351" rpy="0 0 0" />
     <parent link="base_link" />
     <child link="lidar_link" />
+  </joint>
+
+  <!-- Caster: front-right -->
+  <link name="right_before_chassis_Link">
+    <inertial>
+      <origin xyz="0.008229 -0.000001 -0.006228" rpy="0 0 0" />
+      <mass value="0.026323" />
+      <inertia ixx="2.135e-6" ixy="0.0" ixz="0.0"
+               iyy="2.925e-6" iyz="0.0"
+               izz="3.893e-6" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://view_robot_pkg/meshes/right_before_chassis_Link.STL" />
+      </geometry>
+      <material name="chassis_blue" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://view_robot_pkg/meshes/right_before_chassis_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_before_chassis_joint" type="fixed">
+    <origin xyz="0.226 -0.129 0.0415" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="right_before_chassis_Link" />
+  </joint>
+
+  <!-- Caster: front-left -->
+  <link name="left_before_chassis_Link">
+    <inertial>
+      <origin xyz="0.009001 -0.000001 -0.007751" rpy="0 0 0" />
+      <mass value="0.024063" />
+      <inertia ixx="1.898e-6" ixy="0.0" ixz="0.0"
+               iyy="2.616e-6" iyz="0.0"
+               izz="3.460e-6" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://view_robot_pkg/meshes/left_before_chassis_Link.STL" />
+      </geometry>
+      <material name="chassis_blue" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://view_robot_pkg/meshes/left_before_chassis_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_before_chassis_joint" type="fixed">
+    <origin xyz="0.226 0.129 0.0435" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="left_before_chassis_Link" />
+  </joint>
+
+  <!-- Caster: rear-right -->
+  <link name="right_rear_chassis_Link">
+    <inertial>
+      <origin xyz="0.009001 -0.000001 -0.007751" rpy="0 0 0" />
+      <mass value="0.024063" />
+      <inertia ixx="1.898e-6" ixy="0.0" ixz="0.0"
+               iyy="2.616e-6" iyz="0.0"
+               izz="3.460e-6" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://view_robot_pkg/meshes/right_rear_chassis_Link.STL" />
+      </geometry>
+      <material name="chassis_blue" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://view_robot_pkg/meshes/right_rear_chassis_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_rear_chassis_joint" type="fixed">
+    <origin xyz="-0.226 -0.129 0.0435" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="right_rear_chassis_Link" />
+  </joint>
+
+  <!-- Caster: rear-left -->
+  <link name="left_rear_chassis_Link">
+    <inertial>
+      <origin xyz="0.008229 -0.000001 -0.006228" rpy="0 0 0" />
+      <mass value="0.026323" />
+      <inertia ixx="2.135e-6" ixy="0.0" ixz="0.0"
+               iyy="2.925e-6" iyz="0.0"
+               izz="3.893e-6" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://view_robot_pkg/meshes/left_rear_chassis_Link.STL" />
+      </geometry>
+      <material name="chassis_blue" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://view_robot_pkg/meshes/left_rear_chassis_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_rear_chassis_joint" type="fixed">
+    <origin xyz="-0.226 0.129 0.0415" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="left_rear_chassis_Link" />
   </joint>
 </robot>

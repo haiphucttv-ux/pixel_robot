@@ -1,0 +1,28 @@
+# Authoritative robot hardware & control specs synced from pixel_stm32
+# Sources:
+#   - pixel_stm32/Core/Inc/debug.h
+#   - pixel_stm32/Core/Src/freertos.c
+#   - pixel_stm32/Core/Src/robot_microros.c
+
+robot_specs:
+  # Drive wheel & Hall encoder geometry
+  wheel_diameter_m: 0.165
+  wheel_radius_m: 0.0825
+  wheel_circumference_m: 0.5183628
+  wheel_separation_m: 0.375
+  encoder_counts_per_rev: 90.0
+  odom_frequency_hz: 50.0
+
+  # Chassis dimensions & Nav2 footprint
+  chassis_length_m: 0.59
+  chassis_width_m: 0.50
+  chassis_height_m: 0.378
+  footprint: [[0.30, 0.25], [0.30, -0.25], [-0.30, -0.25], [-0.30, 0.25]]
+
+  # PS2 D-pad speeds & /cmd_vel safety limits (STM32 direct-attached controller)
+  dpad_linear_speed_m_s: 0.15
+  dpad_angular_speed_rad_s: 0.10
+  deadman_button: "L1"
+  multi_dpad_action: "stop"
+  cmd_vel_timeout_s: 0.5
+  ros_ramp_time_s: 0.25
