@@ -2,6 +2,7 @@
 import os
 import re
 import shlex
+import subprocess
 import sys
 from pathlib import Path
 
@@ -166,9 +167,35 @@ class NewMapUI(QDialog):
         if owner is not None and owner is not self:
             self.log("Một phiên lập bản đồ khác đang chạy.")
             return
+        launch_args = ""
+        try:
+            port_check = subprocess.run(["ss", "-lun"], capture_output=True, text=True, timeout=1.0)
+            if ":8888" in port_check.stdout:
+                launch_args += " start_micro_ros_agent:=false"
+        except Exception:
+            pass
+        lidar_running = False
+        try:
+            lidar_check = subprocess.run(
+                ["pgrep", "-f", "sick_generic_caller|sllidar_node"],
+                capture_output=True,
+                text=True,
+                timeout=1.0,
+            )
+            if lidar_check.returncode == 0 and lidar_check.stdout.strip():
+                lidar_running = True
+                launch_args += " start_lidar:=false"
+        except Exception:
+            pass
+        if not lidar_running:
+            lidar_type = os.environ.get("LIDAR_TYPE", "sick_tim571").strip() or "sick_tim571"
+            lidar_ip = os.environ.get("LIDAR_IP", "192.168.3.150").strip() or "192.168.3.150"
+            launch_args += (
+                f" lidar_type:={shlex.quote(lidar_type)} lidar_ip:={shlex.quote(lidar_ip)}"
+            )
         try:
             self.mapping_process = MappingProcess(shell_source_workspace(
-                'exec ros2 launch view_robot_pkg MAP_GENERATING.launch.py'
+                f'exec ros2 launch view_robot_pkg MAP_GENERATING.launch.py{launch_args}'
             ))
         except Exception as exc:
             self.log(f"Không thể bắt đầu lập bản đồ: {exc}")

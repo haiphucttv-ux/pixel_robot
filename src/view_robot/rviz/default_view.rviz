@@ -87,32 +87,32 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
-        left_casterwheel_after_Link:
+        caster1_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        left_casterwheel_before_Link:
+        caster2_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        leftwheel_Link:
+        caster3_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        right_casterwheel_after_Link:
+        caster4_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        right_casterwheel_before_Link:
+        left_wheel_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        rightwheel_Link:
+        right_wheel_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -136,21 +136,21 @@ Visualization Manager:
           Value: true
         lidar_link:
           Value: true
-        left_casterwheel_after_Link:
+        caster1_link:
           Value: true
-        left_casterwheel_before_Link:
+        caster2_link:
           Value: true
-        leftwheel_Link:
+        caster3_link:
+          Value: true
+        caster4_link:
+          Value: true
+        left_wheel_link:
           Value: true
         map:
           Value: true
         odom:
           Value: true
-        right_casterwheel_after_Link:
-          Value: true
-        right_casterwheel_before_Link:
-          Value: true
-        rightwheel_Link:
+        right_wheel_link:
           Value: true
       Marker Scale: 1
       Name: TF
@@ -163,17 +163,17 @@ Visualization Manager:
             base_link:
               lidar_link:
                 {}
-              left_casterwheel_after_Link:
+              caster1_link:
                 {}
-              left_casterwheel_before_Link:
+              caster2_link:
                 {}
-              leftwheel_Link:
+              caster3_link:
                 {}
-              right_casterwheel_after_Link:
+              caster4_link:
                 {}
-              right_casterwheel_before_Link:
+              left_wheel_link:
                 {}
-              rightwheel_Link:
+              right_wheel_link:
                 {}
       Update Interval: 0
       Value: true

@@ -39,6 +39,8 @@
 #include "math.h"
 
 #include <signal.h>
+#include <chrono>
+#include <thread>
 
 #ifndef _countof
 #define _countof(_Array) (int)(sizeof(_Array) / sizeof(_Array[0]))
@@ -122,31 +124,62 @@ class SLlidarNode : public rclcpp::Node
         return true;
     }
 
-    bool checkSLLIDARHealth(ILidarDriver * drv)
+    bool checkSLLIDARHealth(ILidarDriver * drv, IChannel * channel = nullptr)
     {
         sl_result     op_result;
         sl_lidar_response_device_health_t healthinfo;
         op_result = drv->getHealth(healthinfo);
-        if (SL_IS_OK(op_result)) { 
-            RCLCPP_INFO(this->get_logger(),"SLLidar health status : %d", healthinfo.status);
-            switch (healthinfo.status) {
-                case SL_LIDAR_STATUS_OK:
-                    RCLCPP_INFO(this->get_logger(),"SLLidar health status : OK.");
-                    return true;
-                case SL_LIDAR_STATUS_WARNING:
-                    RCLCPP_INFO(this->get_logger(),"SLLidar health status : Warning.");
-                    return true;
-                case SL_LIDAR_STATUS_ERROR:
-                    RCLCPP_ERROR(this->get_logger(),"Error, SLLidar internal error detected. Please reboot the device to retry.");
-                    return false;
-                default:
-                    RCLCPP_ERROR(this->get_logger(),"Error, Unknown internal error detected. Please reboot the device to retry.");
-                    return false;
-
-            }
-        } else {
+        if (!SL_IS_OK(op_result)) {
             RCLCPP_ERROR(this->get_logger(),"Error, cannot retrieve SLLidar health code: %x", op_result);
             return false;
+        }
+
+        RCLCPP_INFO(this->get_logger(),"SLLidar health status : %d", healthinfo.status);
+        if (healthinfo.status == SL_LIDAR_STATUS_ERROR) {
+            RCLCPP_WARN(this->get_logger(),
+                        "SLLidar protection error detected (status=%d, error_code=0x%04X). Attempting soft reset...",
+                        healthinfo.status, healthinfo.error_code);
+            op_result = drv->reset();
+            if (!SL_IS_OK(op_result)) {
+                RCLCPP_ERROR(this->get_logger(),
+                             "Error, SLLidar soft reset command failed: %x (error_code=0x%04X)",
+                             op_result, healthinfo.error_code);
+                return false;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(3500));
+            if (channel != nullptr) {
+                channel->flush();
+            }
+            op_result = drv->getHealth(healthinfo);
+            if (!SL_IS_OK(op_result)) {
+                RCLCPP_ERROR(this->get_logger(),"Error, cannot retrieve SLLidar health code after reset: %x", op_result);
+                return false;
+            }
+            RCLCPP_INFO(this->get_logger(),"SLLidar health status after reset : %d (error_code=0x%04X)",
+                        healthinfo.status, healthinfo.error_code);
+        }
+
+        switch (healthinfo.status) {
+            case SL_LIDAR_STATUS_OK:
+                RCLCPP_INFO(this->get_logger(),"SLLidar health status : OK.");
+                return true;
+            case SL_LIDAR_STATUS_WARNING:
+                RCLCPP_WARN(this->get_logger(),"SLLidar health status : Warning (error_code=0x%04X).", healthinfo.error_code);
+                return true;
+            case SL_LIDAR_STATUS_ERROR:
+                RCLCPP_ERROR(this->get_logger(),
+                             "Error, SLLidar internal error detected (status=%d, error_code=0x%04X). Please reboot the device to retry.",
+                             healthinfo.status, healthinfo.error_code);
+                if (healthinfo.error_code == 0x0004) {
+                    RCLCPP_ERROR(this->get_logger(),
+                                 "Hint: error_code 0x0004 on RPLiDAR S2 indicates insufficient or unstable 5V power supply (voltage drop under load).");
+                }
+                return false;
+            default:
+                RCLCPP_ERROR(this->get_logger(),
+                             "Error, Unknown internal error detected (status=%d, error_code=0x%04X). Please reboot the device to retry.",
+                             healthinfo.status, healthinfo.error_code);
+                return false;
         }
     }
 
@@ -296,7 +329,7 @@ public:
         }
 
         // check health...
-        if (!checkSLLIDARHealth(drv)) {
+        if (!checkSLLIDARHealth(drv, _channel)) {
             return -1;
         }
 
@@ -476,6 +509,7 @@ int main(int argc, char * argv[])
   rclcpp::init(argc, argv);  
   auto sllidar_node = std::make_shared<SLlidarNode>();
   signal(SIGINT,ExitHandler);
+  signal(SIGTERM,ExitHandler);
   int ret = sllidar_node->work_loop();
   rclcpp::shutdown();
   return ret;

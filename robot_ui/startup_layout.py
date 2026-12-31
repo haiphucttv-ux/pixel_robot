@@ -38,6 +38,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import SOURCE_PATH, shell_source_workspace
 from load_map_dialog import LoadMapDialog
 from map_utils import get_current_map_name, update_map_files
+from mapping_process import MappingProcess
 from new_map_layout import NewMapUI
 from process_manager import ProcessManager
 from startup_icons import startup_icon
@@ -58,6 +59,9 @@ class RobotUI(QMainWindow):
     def __init__(self, skip_micro_ros=False):
         super().__init__()
         self.process_mgr = ProcessManager()
+        self._agent_process = None
+        self._lidar_process = None
+        self._started_at = time.monotonic()
         self._nav2_started = False
         self.prev_stm32_status = None
         self.prev_lidar_status = None
@@ -126,7 +130,8 @@ class RobotUI(QMainWindow):
         self.status_timer.start(1000)
 
         if not skip_micro_ros:
-            self.log("Hệ thống sẵn sàng.")
+            self.start_micro_ros_agent()
+            self.start_lidar()
 
     # ══════════════════════════════════════════════════════════════════════════
     #  ROS callbacks & pose persistence
@@ -292,6 +297,7 @@ class RobotUI(QMainWindow):
             ("load_map", self.load_map),
             ("new_map", self.start_new_map),
             ("nav2", self.start_nav2),
+            ("stop_nav2", self.stop_nav2),
         ]
         for key, callback in actions:
             button = QPushButton(TEXT[key])
@@ -481,8 +487,8 @@ class RobotUI(QMainWindow):
     # ══════════════════════════════════════════════════════════════════════════
 
     def show_stm32_diagnostics(self):
-        STM32_IP = os.environ.get("STM32_IP", "192.168.4.50")
-        STM32_IFACE = os.environ.get("STM32_IFACE", "enx00e04c534458")
+        STM32_IP = os.environ.get("STM32_IP", "192.168.4.150")
+        STM32_IFACE = os.environ.get("STM32_IFACE", "enp132s0")
         now = time.monotonic()
 
         # 1. Heartbeat /odomfromSTM32
@@ -617,24 +623,116 @@ class RobotUI(QMainWindow):
         )
         QMessageBox.information(self, "Chẩn đoán kết nối STM32", detail)
 
+    def _is_udp_8888_listening(self):
+        try:
+            result = subprocess.run(["ss", "-lun"], capture_output=True, text=True, timeout=1.0)
+            return ":8888" in result.stdout
+        except Exception:
+            return False
+
+    def _is_lidar_running(self):
+        if self._lidar_process is not None and self._lidar_process.poll() is None:
+            return True
+        try:
+            result = subprocess.run(
+                ["pgrep", "-f", "sick_generic_caller|sllidar_node"],
+                capture_output=True,
+                text=True,
+                timeout=1.0,
+            )
+            return result.returncode == 0 and bool(result.stdout.strip())
+        except Exception:
+            return False
+
+    def start_micro_ros_agent(self):
+        if self._agent_process is not None and self._agent_process.poll() is None:
+            return
+        if self._is_udp_8888_listening():
+            self.log("micro-ROS agent đã chạy sẵn trên cổng UDP 8888")
+            return
+        try:
+            self._agent_process = MappingProcess(
+                shell_source_workspace(
+                    "exec ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888"
+                )
+            )
+            self.log("Đang khởi động micro-ROS agent (UDP :8888)...")
+        except Exception as exc:
+            self._agent_process = None
+            self.log(f"✗ Lỗi khởi động micro-ROS agent: {exc}")
+
+    def start_lidar(self):
+        if self._is_lidar_running():
+            self.log("LiDAR đã chạy sẵn")
+            return
+        lidar_type = os.environ.get("LIDAR_TYPE", "sick_tim571").strip() or "sick_tim571"
+        lidar_ip = os.environ.get("LIDAR_IP", "192.168.3.150").strip() or "192.168.3.150"
+        try:
+            self._lidar_process = MappingProcess(
+                shell_source_workspace(
+                    f"exec ros2 launch view_robot_pkg single_lidar.launch.py "
+                    f"lidar_type:={shlex.quote(lidar_type)} lidar_ip:={shlex.quote(lidar_ip)}"
+                )
+            )
+            if lidar_type == "rplidar":
+                self.log("Đang khởi động LiDAR RPLiDAR (/dev/rplidar -> /scan)...")
+            else:
+                self.log(f"Đang khởi động LiDAR SICK TiM571 ({lidar_ip} -> /scan)...")
+        except Exception as exc:
+            self._lidar_process = None
+            self.log(f"✗ Lỗi khởi động LiDAR: {exc}")
+
     def update_status(self):
         now = time.monotonic()
 
-        stm32_available = (
-            self._stm32_last_msg_time is not None and now - self._stm32_last_msg_time < 3.0
-        )
-        self._set_card_status(self.stm32_card, stm32_available)
-        if self.prev_stm32_status is not None and self.prev_stm32_status != stm32_available:
-            self.log("Mất kết nối STM32" if not stm32_available else "Đã khôi phục kết nối STM32")
-        self.prev_stm32_status = stm32_available
+        for attr, label in (
+            ("_agent_process", "micro-ROS agent"),
+            ("_lidar_process", "LiDAR"),
+        ):
+            proc = getattr(self, attr, None)
+            if proc is not None:
+                code = proc.poll()
+                if code is not None:
+                    detail = proc.error_detail()
+                    try:
+                        proc.stop()
+                    except Exception:
+                        pass
+                    setattr(self, attr, None)
+                    msg = f"✗ Tiến trình {label} đã dừng (mã {code})."
+                    if detail:
+                        last_line = detail.splitlines()[-1].strip()
+                        if last_line:
+                            msg += f" {last_line}"
+                    self.log(msg)
 
-        lidar_available = (
-            self._lidar_last_msg_time is not None and now - self._lidar_last_msg_time < 3.0
-        )
-        self._set_card_status(self.lidar_card, lidar_available)
-        if self.prev_lidar_status is not None and self.prev_lidar_status != lidar_available:
-            self.log("Mất kết nối LiDAR" if not lidar_available else "Đã khôi phục kết nối LiDAR")
-        self.prev_lidar_status = lidar_available
+        in_grace = (now - self._started_at) < 6.0
+
+        if self._stm32_last_msg_time is None and in_grace:
+            stm32_state = None
+        else:
+            stm32_state = (
+                self._stm32_last_msg_time is not None and now - self._stm32_last_msg_time < 3.0
+            )
+        self._set_card_status(self.stm32_card, stm32_state)
+        if stm32_state is True and self.prev_stm32_status is not True:
+            self.log("✓ Đã kết nối STM32 (/odomfromSTM32)")
+        elif stm32_state is False and self.prev_stm32_status is True:
+            self.log("✗ Mất kết nối STM32")
+        self.prev_stm32_status = stm32_state
+
+        if self._lidar_last_msg_time is None and in_grace:
+            lidar_state = None
+        else:
+            lidar_state = (
+                self._lidar_last_msg_time is not None and now - self._lidar_last_msg_time < 3.0
+            )
+        self._set_card_status(self.lidar_card, lidar_state)
+        if lidar_state is True and self.prev_lidar_status is not True:
+            self.log("✓ Đã kết nối LiDAR (/scan)")
+        elif lidar_state is False and self.prev_lidar_status is True:
+            self.log("✗ Mất kết nối LiDAR")
+        self.prev_lidar_status = lidar_state
 
     # ══════════════════════════════════════════════════════════════════════════
     #  Nav2, Maps & Waypoints
@@ -680,6 +778,50 @@ class RobotUI(QMainWindow):
         except Exception as e:
             self._nav2_started = False
             self.log(f"Lỗi khởi động Nav2: {e}")
+
+    def stop_nav2(self):
+        nav2_is_running = False
+        try:
+            result = subprocess.run(
+                ["pgrep", "-f", "NAV2_BRINGUP.launch.py"],
+                capture_output=True,
+                text=True,
+                timeout=1.0,
+            )
+            nav2_is_running = result.returncode == 0 and bool(result.stdout.strip())
+        except Exception:
+            nav2_is_running = False
+
+        if not nav2_is_running:
+            self.log("Nav2 hiện chưa chạy.")
+            return
+
+        self.cancel_navigation()
+        subprocess.run(["pkill", "-INT", "-f", "NAV2_BRINGUP.launch.py"], check=False)
+        self._nav2_started = False
+        self._allow_pose_save = False
+        self._latest_pose = None
+        self._latest_amcl_msg = None
+        self.log("Đang tắt Nav2 (STM32 và LiDAR vẫn giữ nguyên)...")
+        QTimer.singleShot(3000, self._verify_nav2_stopped)
+
+    def _verify_nav2_stopped(self):
+        try:
+            result = subprocess.run(
+                ["pgrep", "-f", "NAV2_BRINGUP.launch.py"],
+                capture_output=True,
+                text=True,
+                timeout=1.0,
+            )
+            still_running = result.returncode == 0 and bool(result.stdout.strip())
+        except Exception:
+            still_running = False
+
+        if still_running:
+            subprocess.run(["pkill", "-TERM", "-f", "NAV2_BRINGUP.launch.py"], check=False)
+            self.log("Đã gửi tín hiệu dừng Nav2")
+        else:
+            self.log("✓ Đã tắt Nav2")
 
     def start_new_map(self):
         if getattr(self, "_new_map_dialog", None) is None:
@@ -1001,6 +1143,14 @@ class RobotUI(QMainWindow):
         if hasattr(self, "clock_timer"):
             self.clock_timer.stop()
         self._ros_node.destroy_node()
+        for attr in ("_lidar_process", "_agent_process"):
+            proc = getattr(self, attr, None)
+            if proc is not None:
+                try:
+                    proc.stop()
+                except Exception:
+                    pass
+                setattr(self, attr, None)
         self.process_mgr.cleanup_all()
         event.accept()
 

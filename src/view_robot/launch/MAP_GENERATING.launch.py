@@ -14,7 +14,6 @@ def generate_launch_description():
     PACKAGE_NAME = 'view_robot_pkg' 
     pkg_dir = get_package_share_directory(PACKAGE_NAME)
     slam_dir = get_package_share_directory('slam_toolbox')
-    sllidar_dir = get_package_share_directory('sllidar_ros2')
     
     # ----------------------------------------------------
     # 2. DECLARE ARGUMENTS
@@ -23,10 +22,30 @@ def generate_launch_description():
     # File Config for Recording Map
     slam_params_file = PathJoinSubstitution([pkg_dir, 'config', 'mapper_params_online_async.yaml'])
     # Params for lidar
+    lidar_type_arg = DeclareLaunchArgument(
+        'lidar_type',
+        default_value='sick_tim571',
+        description='LiDAR driver: sick_tim571 or rplidar'
+    )
+    lidar_ip_arg = DeclareLaunchArgument(
+        'lidar_ip',
+        default_value='192.168.3.150',
+        description='Ethernet IP address of SICK TiM571 LiDAR'
+    )
     lidar_frame_arg = DeclareLaunchArgument('lidar_frame', default_value='lidar_link')
-    lidar_port_arg = DeclareLaunchArgument('lidar_port', default_value='/dev/ttyUSB0')
+    lidar_port_arg = DeclareLaunchArgument('lidar_port', default_value='/dev/rplidar')
     lidar_baud_arg = DeclareLaunchArgument('lidar_baud', default_value='1000000')
     scan_mode_arg = DeclareLaunchArgument('scan_mode', default_value='Standard')
+    start_micro_ros_agent_arg = DeclareLaunchArgument(
+        'start_micro_ros_agent',
+        default_value='true',
+        description='Start micro_ros_agent UDP 8888 inside MAP_GENERATING'
+    )
+    start_lidar_arg = DeclareLaunchArgument(
+        'start_lidar',
+        default_value='true',
+        description='Start single_lidar inside MAP_GENERATING'
+    )
     
     # Simulation Time
     use_sim_time_arg = DeclareLaunchArgument('use_sim_time', default_value='False')
@@ -44,6 +63,7 @@ def generate_launch_description():
     )
     # 3.2 Node Micro-ROS
     micro_ros_agent = Node(
+        condition=IfCondition(LaunchConfiguration('start_micro_ros_agent')),
         package='micro_ros_agent',
         executable='micro_ros_agent',
         name='micro_ros_agent',
@@ -51,12 +71,15 @@ def generate_launch_description():
         output='screen'
     )
 
-    # 3.3 Single USB LiDAR (RPLiDAR S2/S2E)
-    sllidar_driver = IncludeLaunchDescription(
+    # 3.3 Single LiDAR (SICK TiM571 default, or RPLiDAR via lidar_type:=rplidar)
+    lidar_driver = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution([pkg_dir, 'launch', 'single_lidar.launch.py'])
         ),
+        condition=IfCondition(LaunchConfiguration('start_lidar')),
         launch_arguments={
+            'lidar_type': LaunchConfiguration('lidar_type'),
+            'lidar_ip': LaunchConfiguration('lidar_ip'),
             'lidar_port': LaunchConfiguration('lidar_port'),
             'lidar_baud': LaunchConfiguration('lidar_baud'),
             'lidar_frame': LaunchConfiguration('lidar_frame'),
@@ -103,16 +126,20 @@ def generate_launch_description():
              condition=IfCondition(LaunchConfiguration('start_velocity_arbiter')),
              parameters=[os.path.join(pkg_dir, 'config', 'twist_mux.yaml')]),
         # --- Arguments ---
+        lidar_type_arg,
+        lidar_ip_arg,
         lidar_frame_arg,
         lidar_port_arg,
         lidar_baud_arg,
         scan_mode_arg,
         use_sim_time_arg,
+        start_micro_ros_agent_arg,
+        start_lidar_arg,
         
         # --- Hardware  ---
         robot_state_and_rviz,
         micro_ros_agent,
-        sllidar_driver,
+        lidar_driver,
         
         # --- Estimate pose and record map ---
         ekf_node,
